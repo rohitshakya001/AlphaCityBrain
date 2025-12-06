@@ -1,0 +1,199 @@
+AlphaCityBrain/
+├── README.md                # Project description (jo humne 2000 words banaya)
+├── requirements.txt         # Python dependencies
+├── main.py                  # Entry point for simulation
+├── city/
+│   ├── __init__.py
+│   ├── city.py
+│   ├── traffic.py
+│   ├── energy.py
+│   ├── population.py
+│   └── infrastructure.py
+├── ai_agent/
+│   ├── __init__.py
+│   ├── agent.py
+│   ├── rl_model.py
+│   └── optimizer.py
+├── visualization/
+│   ├── __init__.py
+│   └── dashboard.py
+└── tests/
+    └── test_city.py
+
+
+
+from city.city import City
+from ai_agent.agent import CityAgent
+import time
+
+# Initialize City and AI Agent
+city = City()
+agent = CityAgent(city)
+
+# Run simulation for 30 days
+for day in range(30):
+    city.step()
+    agent.optimize()
+    print(f"Day {day+1}: Population={city.population.population}, "
+          f"Traffic={city.traffic.congestion}, Energy Shortage={city.energy.shortage}, "
+          f"Happiness={city.happiness_index}")
+    time.sleep(0.5)  # slow down for demo purposes
+
+
+
+
+
+from .traffic import TrafficSystem
+from .energy import EnergySystem
+from .population import PopulationSystem
+from .infrastructure import InfrastructureSystem
+
+class City:
+    def __init__(self):
+        self.population = PopulationSystem()
+        self.traffic = TrafficSystem()
+        self.energy = EnergySystem()
+        self.infrastructure = InfrastructureSystem()
+        self.happiness_index = 100
+
+    def step(self):
+        self.population.update()
+        self.traffic.update()
+        self.energy.update()
+        self.infrastructure.update()
+        self.update_happiness()
+
+    def update_happiness(self):
+        # Example formula combining traffic, energy shortage, and infrastructure
+        self.happiness_index = max(0, 100 - self.traffic.congestion - self.energy.shortage + self.infrastructure.efficiency)
+
+
+
+
+import random
+
+class TrafficSystem:
+    def __init__(self):
+        self.congestion = 0
+
+    def update(self):
+        # Simulate congestion (0-50 scale)
+        self.congestion = random.randint(0, 50)
+
+
+import random
+
+class EnergySystem:
+    def __init__(self):
+        self.consumption = 0
+        self.shortage = 0
+
+    def update(self):
+        self.consumption = random.randint(50, 150)
+        self.shortage = max(0, self.consumption - 100)  # if demand > 100, shortage occurs
+
+
+class PopulationSystem:
+    def __init__(self):
+        self.population = 1000
+
+    def update(self):
+        # Simple growth model
+        self.population += 10
+
+
+import random
+
+class InfrastructureSystem:
+    def __init__(self):
+        self.efficiency = 100  # 0-100 scale
+
+    def update(self):
+        # Random fluctuation in infrastructure efficiency
+        self.efficiency = max(50, 100 - random.randint(0, 20))
+
+class CityAgent:
+    def __init__(self, city):
+        self.city = city
+
+    def optimize(self):
+        # Heuristic AI decisions
+        if self.city.traffic.congestion > 30:
+            print("AI Suggestion: Build new roads to reduce traffic congestion.")
+        if self.city.energy.shortage > 20:
+            print("AI Suggestion: Invest in renewable energy sources.")
+        if self.city.happiness_index < 70:
+            print("AI Suggestion: Improve infrastructure and public services.")
+
+
+
+# Placeholder for Reinforcement Learning model
+# You can use Stable-Baselines3 here in future
+class RLModel:
+    def __init__(self):
+        pass
+
+    def train(self):
+        pass
+
+    def predict(self, state):
+        return None
+
+
+# Placeholder for optimization algorithms
+class Optimizer:
+    def __init__(self):
+        pass
+
+    def optimize(self, city_state):
+        # Example: heuristic or genetic algorithm
+        return city_state
+
+
+import streamlit as st
+import matplotlib.pyplot as plt
+import numpy as np
+
+st.title("AlphaCity Brain Dashboard")
+
+# Sample dynamic graph
+days = np.arange(1, 31)
+traffic = np.random.randint(10, 50, size=30)
+energy_shortage = np.random.randint(0, 50, size=30)
+population = np.random.randint(1000, 1300, size=30)
+
+st.subheader("Traffic Congestion")
+plt.plot(days, traffic, marker='o', color='red')
+st.pyplot(plt)
+
+st.subheader("Energy Shortage")
+plt.plot(days, energy_shortage, marker='x', color='blue')
+st.pyplot(plt)
+
+st.subheader("Population Growth")
+plt.plot(days, population, marker='s', color='green')
+st.pyplot(plt)
+
+
+
+
+from city.city import City
+
+def test_city_step():
+    city = City()
+    initial_population = city.population.population
+    city.step()
+    assert city.population.population > initial_population, "Population should increase after step"
+    assert 0 <= city.happiness_index <= 100, "Happiness index should be within 0-100"
+
+
+
+
+
+
+
+
+
+
+
+
